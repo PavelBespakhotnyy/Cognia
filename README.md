@@ -10,6 +10,7 @@ Our team is very small, just 2 people!
 ### Goal
 This project is aimed to be a learning oportunity and not a commercial product.
 
+```text
 cognia/
 │
 ├── docs/                              # Documents
@@ -113,3 +114,4 @@ cognia/
 ├── .editorconfig
 ├── README.md                          # ← general README (below)
 └── CONTRIBUTING.md
+```
