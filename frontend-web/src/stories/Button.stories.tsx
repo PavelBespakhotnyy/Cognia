@@ -7,12 +7,12 @@ const meta: Meta<typeof Button> = {
   parameters: {
     design: {
       type: 'figma',
-      // Здесь можешь оставить ссылку на свой макет
+      
       url: 'https://www.figma.com/design/iOJGOHnkTN2qmQ6U2B9lRw/Cognia?node-id=154-7&t=761bCaGf7IY2858T-0',
     },
     docs: {
       description: {
-        component: 'Базовые кнопки Cognia. Наведи мышку на кнопку в Storybook, чтобы увидеть состояние Hover (как на макете).',
+        component: 'Botones básicos de Cognia. Pasa el ratón sobre el botón en Storybook para ver el estado de Hover (como en el diseño).',
       },
     },
   },
@@ -28,7 +28,7 @@ const meta: Meta<typeof Button> = {
 export default meta;
 type Story = StoryObj<typeof Button>;
 
-// Кнопка APPLY
+// Button APPLY
 export const Apply: Story = {
   args: {
     children: 'Apply',
@@ -36,7 +36,7 @@ export const Apply: Story = {
   },
 };
 
-// Кнопка CANCEL
+// Button CANCEL
 export const Cancel: Story = {
   args: {
     children: 'Cancel',
