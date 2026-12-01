@@ -1,0 +1,41 @@
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 32px;
+  font-size: 14px;
+  font-weight: 800; 
+  text-transform: uppercase; 
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-radius: 0; 
+  font-family: var(--font-sans);
+  letter-spacing: 0.5px;
+}
+
+/* --- Зелёная кнопка (Primary / Apply) --- */
+.ui-btn--primary {
+  background-color: #28d745; 
+  color: #000000;
+  border: 1px solid transparent;
+}
+.ui-btn--primary:hover:not(:disabled) {
+  background-color: #a3f0b2; 
+}
+
+
+.ui-btn--secondary {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #000000;
+}
+.ui-btn--secondary:hover:not(:disabled) {
+  background-color: #000000; 
+  color: #ffffff;
+}
+
+
+.ui-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
