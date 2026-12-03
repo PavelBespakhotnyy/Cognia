@@ -15,7 +15,7 @@ export function RegisterPage() {
 
   const handleRegisterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Переход на страницу подтверждения почты
+    // Going to the email confirmation page
     navigate('/email-verification'); 
   };
 
