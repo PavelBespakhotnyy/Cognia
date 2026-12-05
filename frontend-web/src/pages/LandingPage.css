@@ -1,6 +1,5 @@
-/* src/pages/LandingPage.css */
 
-/* --- Главная секция (Hero) --- */
+/* --- Main section (Hero) --- */
 .hero-main {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -39,7 +38,7 @@
 }
 
 .gradient-text {
-  color: var(--color-secondary); /* Сплошной синий #789dfc */
+  color: var(--color-secondary);
 }
 
 .hero-subtitle {
@@ -64,7 +63,7 @@
   transform: translateX(4px);
 }
 
-/* --- Визуальная часть (Картинка) --- */
+/* --- Visual part (Picture) --- */
 .hero-visual {
   display: flex;
   justify-content: center;
@@ -123,7 +122,7 @@
   100% { box-shadow: 0 0 0 0 rgba(40, 215, 69, 0); }
 }
 
-/* --- Адаптивность (только для главной) --- */
+/* --- Adaptability (for the main page only) --- */
 @media (max-width: 900px) {
   .hero-main {
     grid-template-columns: 1fr;

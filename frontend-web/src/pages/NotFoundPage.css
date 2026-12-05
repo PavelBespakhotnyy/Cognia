@@ -1,0 +1,24 @@
+.not-found-emoji {
+  font-size: 80px;
+  margin-bottom: 16px;
+  animation: bounce 2s infinite;
+}
+
+.not-found-code {
+  font-size: 100px;
+  font-weight: 900;
+  line-height: 1;
+  margin: 0;
+  color: var(--color-secondary); 
+}
+
+.not-found-text {
+  color: var(--color-text-muted);
+  max-width: 400px;
+  margin: 0 auto 24px;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
