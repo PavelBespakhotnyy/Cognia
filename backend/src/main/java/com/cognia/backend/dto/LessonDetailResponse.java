@@ -3,6 +3,7 @@ package com.cognia.backend.dto;
 import com.cognia.backend.entity.Lesson;
 import com.cognia.backend.util.TimeUtil;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 
 public record LessonDetailResponse(
@@ -17,9 +18,11 @@ public record LessonDetailResponse(
         boolean isAvailable,
         PersonSummary tutor,
         PersonSummary student,
+        List<LessonMaterialResponse> materials,
         OffsetDateTime createdAt) {
 
-    public static LessonDetailResponse from(Lesson lesson) {
+    public static LessonDetailResponse from(
+            Lesson lesson, List<LessonMaterialResponse> materials) {
         return new LessonDetailResponse(
                 lesson.getId(),
                 TimeUtil.utc(lesson.getStartTime()),
@@ -32,6 +35,7 @@ public record LessonDetailResponse(
                 lesson.getStudent() == null,
                 PersonSummary.from(lesson.getTutor()),
                 lesson.getStudent() == null ? null : PersonSummary.from(lesson.getStudent()),
+                materials,
                 TimeUtil.utc(lesson.getCreatedAt()));
     }
 }

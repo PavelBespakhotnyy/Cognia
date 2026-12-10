@@ -3,11 +3,13 @@ package com.cognia.backend.service;
 import com.cognia.backend.api.ApiException;
 import com.cognia.backend.dto.CreateLessonRequest;
 import com.cognia.backend.dto.LessonDetailResponse;
+import com.cognia.backend.dto.LessonMaterialResponse;
 import com.cognia.backend.dto.LessonResponse;
 import com.cognia.backend.entity.Lesson;
 import com.cognia.backend.entity.Parent;
 import com.cognia.backend.entity.Student;
 import com.cognia.backend.entity.Tutor;
+import com.cognia.backend.repository.LessonMaterialRepository;
 import com.cognia.backend.repository.LessonRepository;
 import com.cognia.backend.repository.ParentRepository;
 import com.cognia.backend.repository.StudentRepository;
@@ -24,16 +26,19 @@ import org.springframework.transaction.annotation.Transactional;
 public class LessonService {
 
     private final LessonRepository lessonRepository;
+    private final LessonMaterialRepository lessonMaterialRepository;
     private final TutorRepository tutorRepository;
     private final StudentRepository studentRepository;
     private final ParentRepository parentRepository;
 
     public LessonService(
             LessonRepository lessonRepository,
+            LessonMaterialRepository lessonMaterialRepository,
             TutorRepository tutorRepository,
             StudentRepository studentRepository,
             ParentRepository parentRepository) {
         this.lessonRepository = lessonRepository;
+        this.lessonMaterialRepository = lessonMaterialRepository;
         this.tutorRepository = tutorRepository;
         this.studentRepository = studentRepository;
         this.parentRepository = parentRepository;
@@ -137,7 +142,14 @@ public class LessonService {
             default -> throw forbidden("This role cannot read lessons.");
         }
 
-        return LessonDetailResponse.from(lesson);
+        return LessonDetailResponse.from(lesson, materialsFor(lessonId));
+    }
+
+    private List<LessonMaterialResponse> materialsFor(UUID lessonId) {
+        return lessonMaterialRepository.findByLessonIdOrderByCreatedAtAsc(lessonId)
+                .stream()
+                .map(LessonMaterialResponse::from)
+                .toList();
     }
 
     private void validateRange(OffsetDateTime from, OffsetDateTime to) {
