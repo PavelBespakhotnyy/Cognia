@@ -10,6 +10,7 @@ export interface RegisterFormState {
   lastName: string;
   email: string;
   password: string;
+  confirmPassword: string;
   phone: string;
   gradeLevel: string;
   schoolName: string;
@@ -23,6 +24,7 @@ const initialState: RegisterFormState = {
   lastName: '',
   email: '',
   password: '',
+  confirmPassword: '',
   phone: '',
   gradeLevel: '',
   schoolName: '',

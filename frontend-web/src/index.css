@@ -248,6 +248,11 @@ p {
   gap: 16px;
 }
 
+.form-group input.error {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
 .form-group { margin-bottom: 20px; }
 
 .form-group label {
@@ -365,7 +370,7 @@ p {
   top: 0;
   left: 0;
   height: 3px;
-  background-color: var(--color-secondary); /* Синий из палитры */
+  background-color: var(--color-secondary); 
   z-index: 9999;
   animation: loadingProgress 1.5s infinite ease-in-out;
 }
