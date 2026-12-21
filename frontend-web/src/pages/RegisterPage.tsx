@@ -16,11 +16,17 @@ export function RegisterPage() {
   };
 
   const handleRegisterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log('Data from Redux:', formData);
-    // Navigate to the email verification page
-    navigate('/email-verification'); 
-  };
+  e.preventDefault();
+  
+  // Password matching check
+  if (formData.password !== formData.confirmPassword) {
+    alert('Passwords do not match');
+    return;
+  }
+  
+  console.log('Data from Redux:', formData);
+  navigate('/email-verification');
+};
 
   return (
     <div className="sub-view">
@@ -52,9 +58,27 @@ export function RegisterPage() {
           </div>
 
           <div className="form-group">
-            <label>Password</label>
-            <input type="password" required placeholder="StrongPass123" value={formData.password} onChange={(e) => handleChange('password', e.target.value)} />
-          </div>
+  <label>Password</label>
+  <input
+  type="password"
+  required
+  placeholder="Repeat your password"
+  value={formData.confirmPassword}
+  onChange={(e) => handleChange('confirmPassword', e.target.value)}
+  className={formData.password !== formData.confirmPassword && formData.confirmPassword ? 'error' : ''}
+/>
+</div>
+
+<div className="form-group">
+  <label>Confirm Password</label>
+  <input
+    type="password"
+    required
+    placeholder="Repeat your password"
+    value={formData.confirmPassword}
+    onChange={(e) => handleChange('confirmPassword', e.target.value)}
+  />
+</div>
 
           {formData.regRole === 'tutor' && (
             <div className="form-group">

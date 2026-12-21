@@ -1,10 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
 import registerReducer from './registerSlice'; // Importing what we have created
+import authReducer from './authSlice';
 
 export const store = configureStore({
   reducer: {
     // Add our slice. Now the global state will have a "register" branch
-    register: registerReducer, 
+    register: registerReducer,
+    auth: authReducer, 
   },
 });
 
