@@ -1,54 +1,54 @@
 import { createBrowserRouter, createRoutesFromElements, Route } from 'react-router-dom';
-import { RootLayout } from './components/RootLayout';
-import { ProtectedRoute } from './components/ProtectedRoute';
+import { PublicLayout } from './components/layout/PublicLayout';
+import { PrivateLayout } from './components/layout/PrivateLayout';
+import { ProtectedRoute } from './components/layout/ProtectedRoute';
+
 import { LandingPage } from './pages/LandingPage';
+import { AboutPage } from './pages/AboutPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { EmailVerificationPage } from './pages/EmailVerificationPage';
-import { AboutPage } from './pages/AboutPage';
-import { DashboardPage } from './pages/DashboardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+
+import { DashboardPage } from './pages/DashboardPage';
+import { CalendarPage } from './pages/CalendarPage';
+import { ChatPage } from './pages/ChatPage';
+// import { ClassesPage } from './pages/ClassesPage';
+// import { StatisticsPage } from './pages/StatisticsPage';
+// import { PaymentsPage } from './pages/PaymentsPage';
+// import { UsersPage } from './pages/UsersPage';
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
-    <Route element={<RootLayout />}>
-      {/* Public routes (available to everyone) */}
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/about" element={<AboutPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/email-verification" element={<EmailVerificationPage />} />
+    <>
+      {/* Public */}
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/email-verification" element={<EmailVerificationPage />} />
+        <Route path="/login" element={<ProtectedRoute onlyUnAuth><LoginPage /></ProtectedRoute>} />
+        <Route path="/register" element={<ProtectedRoute onlyUnAuth><RegisterPage /></ProtectedRoute>} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
 
-      {/* Routes only for unauthorized users */}
+      {/* Protected */}
       <Route
-        path="/login"
-        element={
-          <ProtectedRoute onlyUnAuth>
-            <LoginPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/register"
-        element={
-          <ProtectedRoute onlyUnAuth>
-            <RegisterPage />
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Protected routes (only for authorized users) */}
-      <Route
-        path="/dashboard"
         element={
           <ProtectedRoute>
-            <DashboardPage />
+            <PrivateLayout />
           </ProtectedRoute>
         }
-      />
-
-      {/* 404 */}
-      <Route path="*" element={<NotFoundPage />} />
-    </Route>
+      >
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/calendar" element={<CalendarPage />} />
+        <Route path="/chats" element={<ChatPage />} />
+        {/* <Route path="/classes" element={<ClassesPage />} /> */}
+        {/* <Route path="/statistics" element={<StatisticsPage />} /> */}
+        {/* <Route path="/payments" element={<PaymentsPage />} /> */}
+        {/* <Route path="/users" element={<UsersPage />} /> */}
+      </Route>
+    </>
   )
 );

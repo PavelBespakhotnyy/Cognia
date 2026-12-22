@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import logoImg from '../assets/logo-color.png';
+import logoImg from "../../assets/logo-color.png";
 
 export function Header() {
   return (
