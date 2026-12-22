@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { Navigate, useLocation } from 'react-router-dom';
-import type { RootState } from '../store';
+import type { RootState } from '../../store';
 
 interface ProtectedRouteProps {
   children: React.ReactElement;

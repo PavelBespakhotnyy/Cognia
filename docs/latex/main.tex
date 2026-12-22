@@ -552,4 +552,101 @@ Al concluir esta fase de desarrollo del frontend, se han conseguido los siguient
 \end{itemize}
 
 El siguiente paso lógico es la creación de componentes de interfaz de usuario (UI Kit) reutilizables (botones, entradas de texto, tarjetas) en Storybook, vinculándolos a los diseños de Figma, y comenzar a construir el panel de control (\textit{Dashboard}) para el profesor, donde se gestionarán las clases y los alumnos.
+\chapter{Desarrollo de los módulos principales: Dashboard, Calendario y Chats}
+
+\section{Introducción}
+
+Una vez consolidada la arquitectura de enrutamiento, el sistema de estilos globales y la gestión del estado con Redux (documentada en el capítulo anterior), el siguiente paso consistió en desarrollar los módulos funcionales principales de la aplicación web: el panel de control (\textit{Dashboard}), el calendario de clases (\textit{Calendar}) y el sistema de mensajería (\textit{Chats}). 
+
+Estos tres módulos comparten una característica común: están destinados exclusivamente al rol del profesor particular (\texttt{TUTOR}) y requieren autenticación previa. Para garantizar la seguridad y la coherencia visual de la aplicación, se ha implementado una arquitectura de diseños (\textit{layouts}) diferenciada y un mecanismo de protección de rutas (\texttt{ProtectedRoute}) que redirige a los usuarios no autenticados hacia la página de inicio de sesión.
+
+\section{Arquitectura de diseños (\textit{Layouts}) y navegación lateral}
+
+\subsection{Separación entre diseños públicos y privados}
+
+Con el objetivo de mantener una experiencia de usuario coherente y segura, se han definido dos componentes de diseño diferentes:
+
+\begin{itemize}
+    \item \textbf{PublicLayout:} envuelve las páginas accesibles sin autenticación (página de inicio, inicio de sesión, registro, recuperación de contraseña, información institucional). Incluye la cabecera (\texttt{Header}) y el pie de página (\texttt{Footer}) globales.
+    \item \textbf{PrivateLayout:} envuelve las páginas protegidas (Dashboard, Calendario, Chats, Clases, Estadísticas, Pagos y Usuarios). Incluye una barra lateral de navegación (\texttt{Sidebar}) y una cabecera interna, sin pie de página, tal como es habitual en las aplicaciones de gestión.
+\end{itemize}
+
+\subsection{Componente Sidebar}
+
+La barra lateral (\texttt{Sidebar}) constituye el elemento central de navegación dentro del área privada. Se ha diseñado como un componente reutilizable con dos estados:
+
+\begin{itemize}
+    \item \textbf{Expandido (240~px):} muestra la iconografía y las etiquetas textuales de cada sección.
+    \item \textbf{Colapsado (72~px):} conserva únicamente los iconos, maximizando el espacio disponible para el contenido principal.
+\end{itemize}
+
+La transición entre ambos estados se realiza mediante un botón en la parte inferior de la propia barra. Además, se ha implementado una jerarquía visual consistente: el color \textbf{acento (violeta)} se reserva para la navegación (enlaces activos y estados \textit{hover}), mientras que el color \textbf{primario (verde)} se mantiene reservado para las acciones principales (botones de llamada a la acción). De este modo, el usuario distingue intuitivamente entre «navegar» y «actuar».
+
+\section{Protección de rutas: ProtectedRoute}
+
+Para garantizar que las páginas privadas solo sean accesibles a usuarios autenticados, se ha desarrollado el componente \texttt{ProtectedRoute}. Este componente se apoya en el estado global de autenticación gestionado por Redux (\texttt{authSlice}) y aplica la siguiente lógica:
+
+\begin{enumerate}
+    \item Mientras se verifica el token JWT (estado \texttt{isAuthChecked}), se muestra un indicador de carga.
+    \item Si el usuario no está autenticado y la ruta es privada, se redirige a \texttt{/login} almacenando la ubicación solicitada en el estado de navegación (\texttt{location.state.from}).
+    \item Si el usuario está autenticado e intenta acceder a rutas públicas como \texttt{/login} o \texttt{/register}, se le redirige automáticamente al Dashboard.
+    \item Tras el inicio de sesión, el usuario es redirigido a la ruta que había solicitado originalmente.
+\end{enumerate}
+
+Este comportamiento, combinado con el enrutador de datos (\texttt{createBrowserRouter}), permite una gestión declarativa de la seguridad de la aplicación sin lógica dispersa en los componentes.
+
+\section{Módulo 1: Dashboard (Panel de control)}
+
+El Dashboard constituye la pantalla principal tras el inicio de sesión. Se ha diseñado con una estructura de bienvenida seguida de una cuadrícula de cuatro tarjetas (\textit{2~x~2}), que ofrecen una visión rápida de la actividad del profesor:
+
+\begin{itemize}
+    \item \textbf{Saludo personalizado:} muestra el nombre del usuario (\texttt{user.firstName}) y la fecha actual formateada.
+    \item \textbf{Próximas clases:} lista de las lecciones más cercanas, con indicación del alumno, la asignatura, la hora y un estado visual (preparada o pendiente de materiales).
+    \item \textbf{Calendario resumido:} una cuadrícula mensual simplificada.
+    \item \textbf{Pagos:} aviso destacado en color rojo con el número de alumnos con pagos pendientes.
+    \item \textbf{Chats recientes:} los últimos mensajes recibidos de alumnos y padres.
+\end{itemize}
+
+La cuadrícula utiliza \texttt{CSS~Grid} con dos columnas que se colapsan automáticamente en dispositivos móviles. En esta fase los datos son simulados (\textit{mock}); en la siguiente iteración se conectarán a los \textit{endpoints} del backend proporcionados por el compañero de equipo.
+
+\section{Módulo 2: Calendar (Calendario de clases)}
+
+El módulo de calendario ofrece una representación visual de las lecciones programadas. Sus características principales son:
+
+\begin{itemize}
+    \item \textbf{Selector de vista:} permite alternar entre una vista semanal y una vista mensual mediante un control segmentado.
+    \item \textbf{Filtro por alumno:} un menú desplegable que permite filtrar las lecciones por estudiante.
+    \item \textbf{Codificación por colores:} cada tarjeta de lección incorpora un borde lateral de color en función de su estado:
+    \begin{itemize}
+        \item \textbf{Azul:} lección completada y pagada.
+        \item \textbf{Amarillo:} lección programada.
+        \item \textbf{Rojo:} lección cancelada.
+    \end{itemize}
+\end{itemize}
+
+La estructura de datos de las lecciones (\texttt{id}, \texttt{student}, \texttt{subject}, \texttt{date}, \texttt{time}, \texttt{status}) se ha definido como una interfaz TypeScript, lo que facilita su futura sustitución por la respuesta real de la API.
+
+\section{Módulo 3: Chats (Sistema de mensajería)}
+
+El módulo de mensajería implementa una interfaz de dos columnas: la lista de contactos a la izquierda y el historial de conversación a la derecha. Aspectos destacados:
+
+\begin{itemize}
+    \item \textbf{Identificación del chat activo mediante URL:} se utiliza el \textit{hook} \texttt{useSearchParams} para almacenar el contacto seleccionado en la propia dirección (\texttt{/chats?user=lucia}). Esto permite que un enlace directo abra la conversación correspondiente y que el botón «Atrás» del navegador funcione de manera natural.
+    \item \textbf{Indicadores de mensajes no leídos:} cada contacto muestra un contador de mensajes pendientes.
+    \item \textbf{Diferenciación visual de mensajes:} los mensajes propios se alinean a la derecha con fondo verde primario; los del contacto se alinean a la izquierda con fondo gris claro.
+    \item \textbf{Formulario de envío:} un campo de texto con botón de envío que, en esta fase, registra el mensaje en la consola. La integración con el backend y el soporte para archivos adjuntos se posponen a la siguiente iteración.
+\end{itemize}
+
+\section{Análisis del estado actual y siguientes pasos}
+
+Al finalizar este capítulo, la aplicación web dispone de:
+
+\begin{itemize}
+    \item Una navegación privada funcional con barra lateral adaptable.
+    \item Un sistema de protección de rutas basado en Redux y React Router.
+    \item Tres módulos completos (Dashboard, Calendario y Chats) operativos con datos simulados.
+    \item Una arquitectura de estilos consistente y escalable.
+\end{itemize}
+
+Como siguientes pasos se contemplan: la conexión real con la API REST de Spring Boot, la creación de los módulos de Clases, Estadísticas, Pagos y Usuarios, la implementación de formularios modales sobre el componente \texttt{BaseModal}, y el desarrollo de la aplicación Android para los roles \texttt{STUDENT} y \texttt{PARENT}.
 \end{document}
