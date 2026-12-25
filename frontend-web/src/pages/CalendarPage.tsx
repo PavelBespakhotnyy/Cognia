@@ -1,33 +1,19 @@
 import { useState } from 'react';
 import './CalendarPage.css';
+import { mockLessons } from '../mocks/lessons.mock';
+import type { Lesson } from '../mocks/lessons.mock';
 
-interface Lesson {
-  id: number;
-  student: string;
-  subject: string;
-  date: string; // ISO: YYYY-MM-DD
-  time: string;
-  status: 'completed' | 'scheduled' | 'cancelled';
-}
 
-// Мок-данные
-const mockLessons: Lesson[] = [
-  { id: 1, student: 'Lucía Gómez', subject: 'Math', date: '2026-12-22', time: '16:00', status: 'completed' },
-  { id: 2, student: 'Carlos Ruiz', subject: 'Physics', date: '2026-12-22', time: '18:00', status: 'scheduled' },
-  { id: 3, student: 'Ana Pérez', subject: 'Chemistry', date: '2026-12-23', time: '20:00', status: 'scheduled' },
-  { id: 4, student: 'Lucía Gómez', subject: 'Math', date: '2026-12-24', time: '16:00', status: 'cancelled' },
-  { id: 5, student: 'Carlos Ruiz', subject: 'Physics', date: '2026-12-25', time: '18:00', status: 'scheduled' },
-];
 
 export function CalendarPage() {
   const [view, setView] = useState<'week' | 'month'>('week');
   const [filterStudent, setFilterStudent] = useState<string>('all');
 
-  const students = Array.from(new Set(mockLessons.map((l) => l.student)));
+  const students = Array.from(new Set(mockLessons.map((l) => l.studentName)));
 
-  const filteredLessons = mockLessons.filter(
-    (l) => filterStudent === 'all' || l.student === filterStudent
-  );
+const filteredLessons = mockLessons.filter(
+  (l) => filterStudent === 'all' || l.studentName === filterStudent
+);
 
   return (
     <div className="calendar-page">
@@ -68,7 +54,7 @@ export function CalendarPage() {
             className={`calendar-lesson calendar-lesson--${lesson.status}`}
           >
             <div className="calendar-lesson-time">{lesson.time}</div>
-            <div className="calendar-lesson-student">{lesson.student}</div>
+            <div className="calendar-lesson-student">{lesson.studentName}</div>
             <div className="calendar-lesson-subject">{lesson.subject}</div>
             <div className="calendar-lesson-date">{lesson.date}</div>
           </div>

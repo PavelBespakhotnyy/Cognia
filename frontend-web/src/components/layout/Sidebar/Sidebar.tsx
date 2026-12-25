@@ -1,8 +1,7 @@
-import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
+import { useLocalStorage } from '../../../hooks/useLocalStorage';
 import './Sidebar.css';
 
-// Simple SVG icons (you can replace them with your own ones from Figma later)
 const icons = {
   dashboard: (
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
@@ -27,6 +26,12 @@ const icons = {
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
       <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
       <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+    </svg>
+  ),
+  library: (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
     </svg>
   ),
   statistics: (
@@ -57,25 +62,29 @@ const navItems = [
   { to: '/calendar', label: 'Calendar', icon: icons.calendar },
   { to: '/chats', label: 'Chats', icon: icons.chats },
   { to: '/classes', label: 'Classes', icon: icons.classes },
+  { to: '/library', label: 'Library', icon: icons.library },
   { to: '/statistics', label: 'Statistics', icon: icons.statistics },
   { to: '/payments', label: 'Payments', icon: icons.payments },
   { to: '/users', label: 'Users', icon: icons.users },
 ];
 
-interface SidebarProps {
-  collapsed?: boolean;
-}
+export function Sidebar() {
+  const [collapsed, setCollapsed] = useLocalStorage<boolean>('sidebar-collapsed', false);
 
-export function Sidebar({ collapsed: initialCollapsed = false }: SidebarProps) {
-  const [collapsed, setCollapsed] = useState(initialCollapsed);
+  const toggle = () => setCollapsed((c) => !c);
 
   return (
     <aside className={`sidebar ${collapsed ? 'sidebar--collapsed' : ''}`}>
-      {/* Logo */}
-      <div className="sidebar-logo">
+      {/* The logo is a clickable button. */}
+      <button
+        type="button"
+        className="sidebar-logo"
+        onClick={toggle}
+        title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      >
         <span className="sidebar-logo-icon">C</span>
         {!collapsed && <span className="sidebar-logo-text">Cognia</span>}
-      </div>
+      </button>
 
       {/* Navigation */}
       <nav className="sidebar-nav">
@@ -93,21 +102,6 @@ export function Sidebar({ collapsed: initialCollapsed = false }: SidebarProps) {
           </NavLink>
         ))}
       </nav>
-
-      {/* Toggle button */}
-      <button
-        className="sidebar-toggle"
-        onClick={() => setCollapsed((c) => !c)}
-        title={collapsed ? 'Expand' : 'Collapse'}
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
-          {collapsed ? (
-            <polyline points="9 18 15 12 9 6" />
-          ) : (
-            <polyline points="15 18 9 12 15 6" />
-          )}
-        </svg>
-      </button>
     </aside>
   );
 }
