@@ -14,10 +14,11 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { ChatPage } from './pages/ChatPage';
-// import { ClassesPage } from './pages/ClassesPage';
-// import { StatisticsPage } from './pages/StatisticsPage';
-// import { PaymentsPage } from './pages/PaymentsPage';
-// import { UsersPage } from './pages/UsersPage';
+import { ClassesPage } from './pages/ClassesPage';
+import { LibraryPage } from './pages/LibraryPage';
+import { StatisticsPage } from './pages/StatisticsPage';
+import { PaymentsPage } from './pages/PaymentsPage';
+import { UsersPage } from './pages/UsersPage';
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -44,10 +45,11 @@ export const router = createBrowserRouter(
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/chats" element={<ChatPage />} />
-        {/* <Route path="/classes" element={<ClassesPage />} /> */}
-        {/* <Route path="/statistics" element={<StatisticsPage />} /> */}
-        {/* <Route path="/payments" element={<PaymentsPage />} /> */}
-        {/* <Route path="/users" element={<UsersPage />} /> */}
+        <Route path="/classes" element={<ClassesPage />} />
+        <Route path="/library" element={<LibraryPage />} />
+        <Route path="/statistics" element={<StatisticsPage />} />
+        <Route path="/payments" element={<PaymentsPage />} />
+        <Route path="/users" element={<UsersPage />} />
       </Route>
     </>
   )

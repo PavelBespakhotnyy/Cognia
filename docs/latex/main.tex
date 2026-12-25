@@ -649,4 +649,125 @@ Al finalizar este capítulo, la aplicación web dispone de:
 \end{itemize}
 
 Como siguientes pasos se contemplan: la conexión real con la API REST de Spring Boot, la creación de los módulos de Clases, Estadísticas, Pagos y Usuarios, la implementación de formularios modales sobre el componente \texttt{BaseModal}, y el desarrollo de la aplicación Android para los roles \texttt{STUDENT} y \texttt{PARENT}.
+\chapter{Módulos avanzados del área privada}
+
+\section{Introducción}
+
+Una vez establecida la arquitectura de layouts, el sistema de protección de rutas y los primeros módulos privados (Dashboard, Calendario y Chats) descritos en el capítulo anterior, el siguiente paso consistió en completar el área privada de la aplicación con los módulos restantes: la gestión de usuarios (alumnos y padres), las clases, la biblioteca de materiales, las estadísticas y los pagos. Asimismo, se han refinado los componentes estructurales (\texttt{PrivateHeader} y \texttt{Sidebar}) para mejorar la experiencia de uso.
+
+Este capítulo documenta el diseño e implementación de cada uno de estos módulos, así como las decisiones de arquitectura tomadas para garantizar la escalabilidad del sistema y su futura integración con la API REST de Spring Boot.
+
+\section{Mejoras estructurales: PrivateHeader y Sidebar}
+
+\subsection{PrivateHeader: perfil del profesor y cierre de sesión}
+
+En el capítulo anterior, el encabezado de las páginas privadas reutilizaba el componente público \texttt{Header}, que incluía los botones \emph{Sign In} y \emph{Register}. Dado que estos botones carecen de sentido dentro del área autenticada, se ha creado un componente específico: \texttt{PrivateHeader}.
+
+Este componente muestra, en la esquina superior derecha, la siguiente información:
+
+\begin{itemize}
+    \item Nombre y apellidos del profesor autenticado (\texttt{user.firstName}, \texttt{user.lastName}).
+    \item Rol del usuario (\texttt{TUTOR}).
+    \item Avatar generado a partir de la inicial del nombre.
+    \item Botón \textbf{Log out}, que despacha la acción \texttt{logout} del \texttt{authSlice} y redirige al usuario a la página de inicio.
+\end{itemize}
+
+De este modo, el encabezado público (con los botones de acceso y registro) queda reservado exclusivamente al \texttt{PublicLayout}, mientras que el \texttt{PrivateLayout} utiliza \texttt{PrivateHeader}, manteniendo una separación clara entre ambas zonas de la aplicación.
+
+\subsection{Sidebar: plegado mediante el logotipo y persistencia del estado}
+
+La barra lateral (\texttt{Sidebar}) se ha refinado con dos mejoras:
+
+\begin{enumerate}
+    \item Se ha eliminado el botón inferior de plegado/desplegado. En su lugar, el propio logotipo \emph{Cognia} actúa como botón, de modo que al pulsarlo la barra alterna entre su estado expandido (240~px) y su estado colapsado (72~px).
+    \item El estado de plegado se persiste en el almacenamiento local del navegador mediante un \textit{hook} personalizado \texttt{useLocalStorage}. Gracias a ello, la preferencia del usuario se conserva entre recargas de página.
+\end{enumerate}
+
+Además, se ha añadido el nuevo elemento de navegación \textbf{Library} (\texttt{/library}), que da acceso al módulo de biblioteca de materiales.
+
+\section{Módulo de usuarios: alumnos y padres}
+
+La página \texttt{/users} se ha rediseñado para reflejar la realidad del dominio: el profesor no gestiona «usuarios genéricos», sino \textbf{alumnos} y \textbf{padres}. El propio profesor no aparece en el listado, ya que su información se muestra en el \texttt{PrivateHeader}.
+
+La página se organiza en dos pestañas:
+
+\begin{itemize}
+    \item \textbf{Students:} muestra tarjetas con nombre completo, nivel educativo, centro escolar, teléfono, nombre del padre o tutor asociado y estado de pago.
+    \item \textbf{Parents:} muestra tarjetas con nombre completo, teléfono, método de pago preferido y lista de hijos asociados.
+\end{itemize}
+
+Se ha implementado un campo de búsqueda por nombre que filtra el listado en tiempo real. Los datos proceden, por el momento, de arreglos de prueba (\emph{mock data}); en la siguiente iteración se sustituirán por las respuestas reales de la API.
+
+\section{Módulo de clases: CRUD de lecciones}
+
+El módulo \texttt{/classes} implementa un CRUD completo sobre las lecciones del profesor. Las lecciones se almacenan en un \textit{slice} de Redux denominado \texttt{classesSlice} y se presentan en forma de tabla con las columnas: fecha, hora, alumno, asignatura, tema, precio, estado y acciones.
+
+La interfaz ofrece las siguientes funcionalidades:
+
+\begin{itemize}
+    \item \textbf{Filtros:} por estado (\texttt{all}, \texttt{scheduled}, \texttt{completed}, \texttt{cancelled}) y por alumno.
+    \item \textbf{Creación:} mediante el botón \emph{+ New Lesson}, que abre el componente \texttt{CreateLessonModal}, construido sobre \texttt{BaseModal}.
+    \item \textbf{Cambio de estado:} las lecciones programadas pueden marcarse como completadas o canceladas en un solo clic.
+    \item \textbf{Eliminación:} cada fila dispone de un botón para eliminar la lección.
+\end{itemize}
+
+El formulario de creación incluye los campos: alumno, asignatura, fecha, hora, precio y tema. Todas las operaciones se reflejan inmediatamente en la interfaz gracias a la reactividad de Redux.
+
+\section{Módulo de biblioteca: materiales con métricas de uso}
+
+El módulo \texttt{/library} constituye una biblioteca de materiales didácticos (PDF, DOC, PPT) del profesor. Su característica principal es que cada material incluye una \textbf{historial de uso}, es decir, un registro de dónde, con quién y para qué se ha utilizado:
+
+\begin{itemize}
+    \item Fecha de la lección.
+    \item Nombre del alumno.
+    \item Tema tratado.
+\end{itemize}
+
+La interfaz permite buscar materiales por nombre, filtrar por tipo, subir nuevos materiales (mediante \texttt{UploadMaterialModal}) y eliminar materiales existentes. Al hacer clic sobre una tarjeta, se abre una ventana modal con el historial de uso. Los materiales que aún no se han utilizado muestran la etiqueta \emph{Not used yet}.
+
+El estado se gestiona con el \textit{slice} \texttt{librarySlice}. En futuras iteraciones, este módulo se integrará con la creación de clases, de modo que al utilizar un material en una lección el historial se registre automáticamente.
+
+\section{Módulo de estadísticas: visualización con Recharts}
+
+El módulo \texttt{/statistics} presenta una visión gráfica del rendimiento y la actividad del profesor. Para la visualización de datos se ha seleccionado la biblioteca \textbf{Recharts}, por su naturaleza nativa para React, su ligereza y su capacidad de respuesta.
+
+Se han implementado seis gráficos:
+
+\begin{enumerate}
+    \item \textbf{Ingresos mensuales} (\texttt{LineChart}): evolución de los ingresos en los últimos seis meses.
+    \item \textbf{Lecciones completadas y canceladas} (\texttt{BarChart} apilado): comparativa por mes.
+    \item \textbf{Top 5 alumnos} (\texttt{BarChart} horizontal): alumnos con mayor número de clases.
+    \item \textbf{Porcentaje de tareas entregadas} (\texttt{PieChart}): relación entre entregadas y pendientes.
+    \item \textbf{Nota media por asignatura} (\texttt{RadarChart}): rendimiento medio en cada materia.
+    \item \textbf{Asistencia} (\texttt{PieChart} en forma de donut): porcentaje de asistencia, ausencias y retrasos.
+\end{enumerate}
+
+Los colores de los gráficos respetan la paleta corporativa (verde primario, azul secundario y violeta de acento). Cada gráfico se ha envuelto en un componente \texttt{ResponsiveContainer}, de modo que su ancho y alto se adaptan al contenedor.
+
+\section{Módulo de pagos}
+
+El módulo \texttt{/payments} permite llevar un control financiero de las lecciones. El estado se gestiona con el \textit{slice} \texttt{paymentsSlice} y la interfaz presenta:
+
+\begin{itemize}
+    \item Tres tarjetas de resumen: \textbf{Total paid}, \textbf{Pending} y \textbf{Students with debt}.
+    \item Una tabla con las columnas: fecha, alumno, importe y estado.
+    \item Filtros por estado (\texttt{all}, \texttt{PAID}, \texttt{PENDING}) y por alumno.
+    \item Un botón \emph{Mark as Paid} para las cuotas pendientes.
+    \item Un botón de eliminación por fila.
+\end{itemize}
+
+El total pendiente y el número de alumnos con deuda se calculan dinámicamente a partir del estado de Redux, de modo que cualquier cambio en una fila (pago o eliminación) se refleja de inmediato en el resumen. En futuras iteraciones se contempla la generación de facturas en PDF y la integración con plataformas de pago como Stripe.
+
+\section{Conclusiones y siguientes pasos}
+
+Al concluir este capítulo, el área privada de la aplicación web está prácticamente completa:
+
+\begin{itemize}
+    \item La estructura de layouts permite separar claramente el área pública del área autenticada.
+    \item El \texttt{PrivateHeader} y el \texttt{Sidebar} ofrecen una navegación coherente y persistente.
+    \item Los módulos de Usuarios, Clases, Biblioteca, Estadísticas y Pagos están operativos con datos simulados.
+    \item Todos los módulos siguen un mismo patrón arquitectónico: \textit{slice} de Redux + página + componentes reutilizables.
+\end{itemize}
+
+Los siguientes pasos contemplan: la integración real con la API REST de Spring Boot (sustitución de los datos simulados), el desarrollo de la aplicación Android para alumnos y padres, y la implantación de pruebas automatizadas.
 \end{document}

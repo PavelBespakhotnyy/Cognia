@@ -17,14 +17,24 @@
   padding: 16px 8px;
 }
 
-/* Logo */
+/* Logo‑button */
 .sidebar-logo {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 8px 8px 16px;
   margin-bottom: 8px;
+  border: none;
+  background: transparent;
   border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-sans);
+}
+
+.sidebar-logo:hover .sidebar-logo-icon {
+  transform: scale(1.05);
 }
 
 .sidebar-logo-icon {
@@ -39,6 +49,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: transform 0.15s ease;
 }
 
 .sidebar-logo-text {
@@ -71,11 +82,10 @@
 }
 
 .sidebar-link:hover {
-  background-color: rgba(185, 102, 229, 0.08); /* мягкий сиреневый */
+  background-color: rgba(185, 102, 229, 0.08);
   color: var(--color-accent);
 }
 
-/* Active item — purple */
 .sidebar-link--active {
   background-color: rgba(185, 102, 229, 0.12);
   color: var(--color-accent);
@@ -93,30 +103,13 @@
   overflow: hidden;
 }
 
-/* In the collapsed state, icons are centered */
+/* In the collapsed state */
 .sidebar--collapsed .sidebar-link {
   justify-content: center;
   padding: 10px;
 }
 
-/* Toggle button at the bottom */
-.sidebar-toggle {
-  margin-top: auto;
-  width: 100%;
-  padding: 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
+.sidebar--collapsed .sidebar-logo {
   justify-content: center;
-  transition: background 0.15s, border-color 0.15s;
-}
-
-.sidebar-toggle:hover {
-  background-color: rgba(185, 102, 229, 0.08);
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  padding: 8px 0 16px;
 }

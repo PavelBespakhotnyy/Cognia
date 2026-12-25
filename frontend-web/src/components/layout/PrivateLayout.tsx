@@ -1,13 +1,13 @@
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar/Sidebar';
-import { Header } from './Header';
+import { PrivateHeader } from './PrivateHeader';
 
 export function PrivateLayout() {
   return (
     <div className="private-layout">
       <Sidebar />
       <div className="private-content">
-        <Header />
+        <PrivateHeader />
         <main className="private-main">
           <Outlet />
         </main>
